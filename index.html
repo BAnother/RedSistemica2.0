@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Red Sistémica SGI v2 — ISO 9001 + 14001 + 45001 | Berater Ingenia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#10121a;--surf:#181b2a;--surf2:#1f2336;--brd:#2a2f4a;
+  --txt:#e2e4f0;--dim:#6b75b0;
+  --c9:#1565c0;--c14:#2e7d32;--c45:#bf360c;--com:#5e35b1;
+  --conv:#ef5350;--ret:#00bcd4;--ent:#78909c;--hl:#ffd740;
+  --lP:#1565c0;--lH:#2e7d32;--lV:#6a1b9a;--lA:#bf360c;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{background:var(--surf);border-bottom:1px solid var(--brd);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hdr h1{font-size:.95rem;font-weight:700}
+.badge{background:#5e35b1;color:#fff;font-size:.6rem;padding:2px 7px;border-radius:10px;margin-left:6px}
+.hdr p{font-size:.65rem;color:var(--dim)}
+.leg{background:var(--surf2);border-bottom:1px solid var(--brd);padding:6px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.65rem;align-items:center}
+.li{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.ls{width:24px;height:2px;flex-shrink:0;border-radius:1px}
+.lsd{background:repeating-linear-gradient(90deg,var(--ret) 0 5px,transparent 5px 9px);height:2px}
+.ctrl{background:var(--surf);border-bottom:1px solid var(--brd);padding:7px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cl{font-size:.65rem;color:var(--dim);margin-right:3px}
+.btn{padding:4px 11px;font-size:.65rem;border-radius:16px;cursor:pointer;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);transition:all .2s}
+.btn:hover{border-color:var(--hl);color:var(--hl)}
+.btn.ac{background:var(--hl);color:#111;border-color:var(--hl);font-weight:700}
+.btn.pP{border-left:3px solid var(--lP)}.btn.pH{border-left:3px solid var(--lH)}
+.btn.pV{border-left:3px solid var(--lV)}.btn.pA{border-left:3px solid var(--lA)}
+.sep{width:1px;height:20px;background:var(--brd)}
+.main{display:flex;flex:1;overflow:hidden}
+#cv{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+#cv svg{width:100%;height:100%}
+.zc{position:absolute;bottom:12px;left:12px;display:flex;flex-direction:column;gap:3px;z-index:50}
+.zb{width:28px;height:28px;border-radius:6px;background:var(--surf2);border:1px solid var(--brd);color:var(--txt);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.zb:hover{border-color:var(--hl);color:var(--hl)}
+#gst{position:absolute;top:10px;right:10px;background:var(--surf2);border:1px solid var(--brd);border-radius:7px;padding:6px 12px;font-size:.65rem;color:var(--dim);z-index:50}
+#gst span{color:var(--txt);font-weight:700}
+.pnl{width:300px;background:var(--surf);border-left:1px solid var(--brd);display:flex;flex-direction:column;overflow:hidden;transition:width .3s}
+.pnl.col{width:0}
+.ph{padding:10px 14px;border-bottom:1px solid var(--brd);font-size:.8rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.ptabs{display:flex;border-bottom:1px solid var(--brd)}
+.pt{flex:1;padding:7px 4px;font-size:.65rem;text-align:center;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent;transition:all .2s}
+.pt.ac{color:var(--hl);border-bottom-color:var(--hl)}
+.pb{padding:14px;overflow-y:auto;flex:1;font-size:.73rem;line-height:1.6}
+.pb h3{font-size:.85rem;margin-bottom:7px}
+.tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.6rem;font-weight:700;margin:2px}
+.t9{background:#1565c0}.t14{background:#2e7d32}.t45{background:#bf360c}.thl{background:#4527a0}
+.st{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin:10px 0 5px}
+.fi{padding:5px 9px;margin:3px 0;background:var(--surf2);border-radius:5px;border-left:3px solid var(--brd);font-size:.68rem}
+.fi.in{border-color:var(--c9)}.fi.out{border-color:var(--c14)}.fi.fb{border-color:var(--ret)}
+.nosel{color:var(--dim);font-style:italic;text-align:center;margin-top:20px;font-size:.75rem}
+.bitem{padding:7px 10px;margin:4px 0;background:var(--surf2);border-radius:5px;border-left:3px solid var(--ret);font-size:.68rem}
+.bitem strong{color:var(--ret)}
+.bd{color:var(--dim);font-size:.62rem;margin-top:2px}
+.tp{padding:7px 10px;margin:4px 0;background:#122012;border-radius:5px;font-size:.67rem;color:#a5d6a7}
+tt{font-size:.8rem;border-collapse:collapse;width:100%;margin-top:6px}
+tt th{background:var(--surf2);padding:4px 7px;text-align:left;border-bottom:1px solid var(--brd);font-size:.6rem;color:var(--dim)}
+tt td{padding:4px 7px;border-bottom:1px solid var(--brd);font-size:.62rem}
+tt tr:hover td{background:var(--surf2)}
+tt .hl{color:var(--hl);font-weight:700}
+#tip{position:fixed;pointer-events:none;background:var(--surf2);border:1px solid var(--brd);border-radius:7px;padding:9px 13px;font-size:.7rem;max-width:220px;z-index:1000;opacity:0;transition:opacity .12s;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#tip h4{font-size:.8rem;margin-bottom:3px}
+#tip .tn{font-size:.62rem;color:var(--dim)}
+.snode rect{stroke-width:1.5;transition:filter .2s}
+.snode:hover rect{filter:brightness(1.45);cursor:pointer}
+.snode.sel rect{stroke:var(--hl)!important;stroke-width:3;filter:brightness(1.3)}
+.snode.dim{opacity:.1}
+.snode text{pointer-events:none;font-family:'Segoe UI',sans-serif}
+.lnk{fill:none;stroke-width:1.5;transition:opacity .25s}
+.lnk.ent{stroke:var(--ent);stroke-dasharray:5 3}
+.lnk.sis{stroke:var(--dim)}
+.lnk.cnv{stroke:var(--conv);stroke-width:2.5}
+.lnk.ret{stroke:var(--ret);stroke-dasharray:8 3;stroke-width:2}
+.lnk.dim{opacity:.04}
+.lnk.hi{stroke-width:3;opacity:1!important}
+.lnk.anim.ret{animation:fd 1.2s linear infinite}
+.lnk.anim.cnv{stroke-dasharray:10 4;animation:fd 1.5s linear infinite}
+@keyframes fd{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.plane{opacity:.055}
+.plbl{font-size:11px;font-weight:900;letter-spacing:.1em;opacity:.32}
+footer{background:var(--surf);border-top:1px solid var(--brd);padding:7px 16px;display:flex;flex-wrap:wrap;gap:12px;font-size:.62rem;color:var(--dim);align-items:center}
+footer strong{color:var(--txt)}
+.fp{padding:2px 9px;border-radius:10px;background:#122012;border:1px solid var(--c14);color:#a5d6a7;font-size:.6rem}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <h1>🔗 Red Sistémica SGI — ISO 9001 + 14001 + 45001 <span class="badge">v2.0</span></h1>
+    <p>ISO 9001:2015 + ISO 14001:2015 + ISO 45001:2018 — Layout PHVA · Bucles animados · Panel de trazabilidad · Berater Ingenia</p>
+  </div>
+</div>
+<div class="leg">
+  <div class="li"><div class="dot" style="background:var(--com)"></div>Común HLS</div>
+  <div class="li"><div class="dot" style="background:var(--c9)"></div>ISO 9001</div>
+  <div class="li"><div class="dot" style="background:var(--c14)"></div>ISO 14001</div>
+  <div class="li"><div class="dot" style="background:var(--c45)"></div>ISO 45001</div>
+  <div class="li"><div class="ls" style="background:var(--ent)"></div>Entrada</div>
+  <div class="li"><div class="ls" style="background:var(--dim)"></div>Sistémico</div>
+  <div class="li"><div class="ls" style="background:var(--conv)"></div>Convergencia</div>
+  <div class="li"><div class="ls lsd"></div>Retroalimentación</div>
+  <div class="li" style="margin-left:auto;color:var(--dim)">💡 Clic nodo = trazabilidad · Arrastrar · Scroll zoom</div>
+</div>
+<div class="ctrl">
+  <span class="cl">Vista:</span>
+  <button class="btn ac" id="bAll"  onclick="filt('all')">Todo</button>
+  <button class="btn"    id="b9"    onclick="filt('9001')">ISO 9001</button>
+  <button class="btn"    id="b14"   onclick="filt('14001')">ISO 14001</button>
+  <button class="btn"    id="b45"   onclick="filt('45001')">ISO 45001</button>
+  <button class="btn"    id="bRet"  onclick="filt('ret')">Retroalim.</button>
+  <button class="btn"    id="bConv" onclick="filt('conv')">Convergencias</button>
+  <div class="sep"></div>
+  <span class="cl">PHVA:</span>
+  <button class="btn pP" id="bP" onclick="filt('P')">Planificar</button>
+  <button class="btn pH" id="bH" onclick="filt('H')">Hacer</button>
+  <button class="btn pV" id="bV" onclick="filt('V')">Verificar</button>
+  <button class="btn pA" id="bA" onclick="filt('A')">Actuar</button>
+  <div class="sep"></div>
+  <button class="btn" id="bAnim" onclick="toggleAnim()">▶ Animar flujo</button>
+  <button class="btn" onclick="resetView()">⟳ Reset</button>
+  <button class="btn" onclick="togglePanel()">◀ Panel</button>
+</div>
+<div class="main">
+  <div id="cv">
+    <div id="gst">Nodos: <span id="sN">—</span> &nbsp; Aristas: <span id="sL">—</span> &nbsp; Sel: <span id="sSel">—</span></div>
+    <svg id="sg"></svg>
+    <div class="zc">
+      <button class="zb" onclick="zIn()">＋</button>
+      <button class="zb" onclick="zOut()">－</button>
+      <button class="zb" onclick="resetView()">⌂</button>
+    </div>
+  </div>
+  <div class="pnl" id="pnl">
+    <div class="ph"><span id="ptit">Información del nodo</span><span style="cursor:pointer;color:var(--dim)" onclick="clearSel()">✕</span></div>
+    <div class="ptabs">
+      <div class="pt ac" id="tInfo"   onclick="showTab('info')">Detalle</div>
+      <div class="pt"    id="tTraz"   onclick="showTab('traz')">Trazabilidad</div>
+      <div class="pt"    id="tBucles" onclick="showTab('bucles')">Bucles</div>
+    </div>
+    <div class="pb" id="pb"><p class="nosel">Selecciona un nodo<br>para ver su trazabilidad</p></div>
+  </div>
+</div>
+<footer>
+  <div><strong>Clave sistémica —</strong> Bucle <strong>8.1 → 6.1.4</strong>: la operación reconfigura la planificación (PHVA real)</div>
+  <div class="fp">⚠ Nodo sin entradas/salidas = riesgo de no conformidad sistémica</div>
+  <div style="margin-left:auto">Berater Ingenia · SGI Red Sistémica v2.0</div>
+</footer>
+<div id="tip"></div>
+<script>
+const NC={iso9001:'9001',iso14001:'14001',iso45001:'45001',common:'HLS'};
+const PH={P:'Planificar',H:'Hacer',V:'Verificar',A:'Actuar'};
+const nodes=[
+  {id:'4.1',cl:'4.1',lb:'Contexto',n:['common'],ph:'P',x:60,y:160,d:'Comprensión de la org y su contexto. Base de todos los riesgos y oportunidades del SGI.'},
+  {id:'4.2',cl:'4.2',lb:'Partes int.',n:['common'],ph:'P',x:60,y:240,d:'Necesidades y expectativas de partes interesadas. Alimenta el alcance y riesgos del SGI.'},
+  {id:'5.1',cl:'5.1',lb:'Liderazgo',n:['common'],ph:'P',x:60,y:320,d:'Liderazgo y compromiso de la alta dirección. Influye en política, recursos y cultura organizacional.'},
+  {id:'5.2',cl:'5.2',lb:'Política',n:['common'],ph:'P',x:60,y:400,d:'Política del SGI. Marco de referencia para todos los objetivos y la planificación.'},
+  {id:'5.4',cl:'5.4',lb:'Consulta/part.',n:['iso45001'],ph:'P',x:60,y:700,d:'Consulta y participación de trabajadores (exclusivo ISO 45001). Alimenta IPER y controles.'},
+  {id:'6.1.1Q',cl:'6.1.1',lb:'R&O Generales',n:['iso9001'],ph:'P',x:230,y:100,d:'Riesgos y Oportunidades ISO 9001. Nodo raíz del pensamiento basado en riesgo.'},
+  {id:'6.1.2Q',cl:'6.1.2',lb:'Plan. acciones',n:['iso9001'],ph:'P',x:230,y:180,d:'Planificación de acciones para abordar R&O ISO 9001. Retroalimentado desde 8.1 y 9.3.'},
+  {id:'6.2',cl:'6.2',lb:'Objetivos SGI',n:['common'],ph:'P',x:230,y:260,d:'Objetivos del SGI. Convergencia de las tres normas. Vinculado a 5.1, 5.2, 10.3.'},
+  {id:'6.3',cl:'6.3',lb:'Cambios',n:['iso9001'],ph:'P',x:230,y:340,d:'Planificación de cambios. Referenciado por 8.1.3 (45001) cuando hay cambios operacionales.'},
+  {id:'6.1.1E',cl:'6.1.1',lb:'Generalidades',n:['iso14001'],ph:'P',x:230,y:460,d:'Generalidades ISO 14001. Conecta aspectos ambientales e impactos significativos.'},
+  {id:'6.1.2E',cl:'6.1.2',lb:'Aspectos amb.',n:['iso14001'],ph:'P',x:230,y:540,d:'Identificación y evaluación de aspectos ambientales significativos. Nodo clave ISO 14001.'},
+  {id:'6.1.3E',cl:'6.1.3',lb:'Reqs. legales',n:['iso14001'],ph:'P',x:230,y:620,d:'Requisitos legales y otros requisitos ambientales aplicables.'},
+  {id:'6.1.4E',cl:'6.1.4',lb:'Plan. acciones',n:['iso14001'],ph:'P',x:230,y:700,d:'Planificación de acciones ISO 14001. Retroalimentado desde 8.1E y 9.3.'},
+  {id:'6.1.1S',cl:'6.1.1',lb:'Generalidades',n:['iso45001'],ph:'P',x:230,y:790,d:'Generalidades ISO 45001. Conecta peligros e IPER al sistema de gestión.'},
+  {id:'6.1.2S',cl:'6.1.2',lb:'Peligros/IPER',n:['iso45001'],ph:'P',x:230,y:860,d:'Identificación de peligros y evaluación de riesgos (IPER). Nodo clave ISO 45001.'},
+  {id:'6.1.3S',cl:'6.1.3',lb:'Reqs. legales',n:['iso45001'],ph:'P',x:390,y:860,d:'Requisitos legales y otros requisitos de SST aplicables.'},
+  {id:'6.1.4S',cl:'6.1.4',lb:'Plan. acciones',n:['iso45001'],ph:'P',x:390,y:790,d:'Planificación de acciones ISO 45001. Retroalimentado desde 8.1S y 9.3.'},
+  {id:'7.1',cl:'7.1',lb:'Recursos',n:['common'],ph:'H',x:530,y:160,d:'Recursos: personas, infraestructura, ambiente de trabajo, conocimiento. Habilitador clave del SGI.'},
+  {id:'7.2',cl:'7.2',lb:'Competencia',n:['common'],ph:'H',x:530,y:240,d:'Competencia del personal. Vinculada a 6.1 (riesgos) y 9.1 (evaluación del desempeño).'},
+  {id:'7.4',cl:'7.4',lb:'Comunicación',n:['common'],ph:'H',x:530,y:320,d:'Comunicación interna y externa. En ISO 45001 incluye consulta y participación activa.'},
+  {id:'7.5',cl:'7.5',lb:'Info. doc.',n:['common'],ph:'H',x:530,y:400,d:'Información documentada. Evidencia del sistema. Vinculada a 9.1 y 10.2.'},
+  {id:'8.1Q',cl:'8.1',lb:'Ctrl. oper.',n:['iso9001'],ph:'H',x:530,y:100,d:'Control operacional ISO 9001. Define criterios y controles de procesos. Retroalimenta 6.1.2Q.'},
+  {id:'8.2Q',cl:'8.2',lb:'Req. cliente',n:['iso9001'],ph:'H',x:690,y:60,d:'Requisitos para productos y servicios. Retroalimenta 6.1.1Q (riesgos de calidad).'},
+  {id:'8.4',cl:'8.4',lb:'Prov./ext.',n:['iso9001'],ph:'H',x:690,y:140,d:'Control de procesos, productos y servicios suministrados externamente.'},
+  {id:'8.5',cl:'8.5',lb:'Producción',n:['iso9001'],ph:'H',x:690,y:220,d:'Control de la producción y prestación del servicio. Genera evidencia para 9.1.2Q.'},
+  {id:'8.7',cl:'8.7',lb:'Salida no-conf.',n:['iso9001'],ph:'H',x:690,y:300,d:'Control de salidas no conformes. Alimenta directamente a 10.2 (acciones correctivas).'},
+  {id:'8.1E',cl:'8.1',lb:'Ctrl. oper.',n:['iso14001'],ph:'H',x:530,y:540,d:'Control operacional ISO 14001. Gestión de aspectos ambientales significativos.'},
+  {id:'8.2E',cl:'8.2',lb:'Emergencias',n:['iso14001'],ph:'H',x:690,y:540,d:'Preparación y respuesta ante emergencias ambientales.'},
+  {id:'8.1S',cl:'8.1',lb:'Jerarquía ctrl.',n:['iso45001'],ph:'H',x:530,y:700,d:'Jerarquía de controles ISO 45001: eliminación → sustitución → ingeniería → admin → EPP.'},
+  {id:'8.1.2',cl:'8.1.2',lb:'Int. controles',n:['iso45001'],ph:'H',x:530,y:790,d:'Intención de controles: jerarquía de eliminación.'},
+  {id:'8.1.3',cl:'8.1.3',lb:'Gest. cambio',n:['iso45001'],ph:'H',x:690,y:790,d:'Gestión del cambio ISO 45001. Cambios operacionales disparan revisión de planificación.'},
+  {id:'8.2S',cl:'8.2',lb:'Emergencias',n:['iso45001'],ph:'H',x:690,y:700,d:'Preparación y respuesta ante emergencias de SST.'},
+  {id:'9.1.1',cl:'9.1.1',lb:'Medición',n:['common'],ph:'V',x:850,y:400,d:'Seguimiento, medición, análisis y evaluación. NODO DE CONVERGENCIA central de las tres normas.'},
+  {id:'9.1.2Q',cl:'9.1.2',lb:'Satisf. cliente',n:['iso9001'],ph:'V',x:850,y:140,d:'Satisfacción del cliente ISO 9001. Retroalimenta 6.1.1Q y 6.2.'},
+  {id:'9.1.2E',cl:'9.1.2',lb:'Cumpl. legal',n:['iso14001'],ph:'V',x:850,y:540,d:'Evaluación de cumplimiento legal ambiental. Evidencia obligatoria para revisión.'},
+  {id:'9.1.2S',cl:'9.1.2',lb:'Cumpl. legal',n:['iso45001'],ph:'V',x:850,y:700,d:'Evaluación de cumplimiento legal SST. Evidencia obligatoria para revisión.'},
+  {id:'9.2',cl:'9.2',lb:'Auditoría int.',n:['common'],ph:'V',x:850,y:300,d:'Auditoría interna. Verifica eficacia del SGI. Hallazgos son entrada a revisión por dirección.'},
+  {id:'9.3',cl:'9.3',lb:'Rev. Dirección',n:['common'],ph:'V',x:990,y:400,d:'Revisión por la Dirección. NODO DE DECISIÓN ESTRATÉGICA. Retroalimenta política, objetivos, recursos y acciones.'},
+  {id:'10.1',cl:'10.1',lb:'Generales mej.',n:['common'],ph:'A',x:1130,y:320,d:'Generalidades de mejora. Marco para todas las acciones de mejora del SGI.'},
+  {id:'10.2',cl:'10.2',lb:'NC y AC',n:['common'],ph:'A',x:1130,y:460,d:'No conformidades y acciones correctivas. Retroalimenta 6.1.1 en las tres normas.'},
+  {id:'10.3',cl:'10.3',lb:'Mejora continua',n:['common'],ph:'A',x:1130,y:200,d:'Mejora continua. Retroalimenta 6.1 y 6.2 generando nuevos ciclos PHVA.'},
+];
+const links=[
+  {s:'4.1',t:'6.1.1Q',tp:'ent'},{s:'4.1',t:'6.1.1E',tp:'ent'},{s:'4.1',t:'6.1.1S',tp:'ent'},
+  {s:'4.2',t:'6.1.1Q',tp:'ent'},{s:'4.2',t:'6.1.1E',tp:'ent'},{s:'4.2',t:'8.2Q',tp:'ent'},
+  {s:'5.1',t:'6.1.1Q',tp:'sis'},{s:'5.1',t:'7.1',tp:'sis'},{s:'5.1',t:'6.2',tp:'sis'},
+  {s:'5.2',t:'6.1.2Q',tp:'sis'},{s:'5.2',t:'6.2',tp:'sis'},
+  {s:'5.4',t:'6.1.2S',tp:'sis'},{s:'5.4',t:'8.1S',tp:'sis'},
+  {s:'6.1.1Q',t:'6.1.2Q',tp:'sis'},{s:'6.1.2Q',t:'6.2',tp:'sis'},{s:'6.2',t:'8.1Q',tp:'sis'},
+  {s:'6.3',t:'8.1Q',tp:'sis'},{s:'7.1',t:'8.1Q',tp:'sis'},{s:'7.2',t:'8.1Q',tp:'sis'},
+  {s:'8.2Q',t:'8.1Q',tp:'sis'},{s:'8.4',t:'8.1Q',tp:'sis'},{s:'8.1Q',t:'8.5',tp:'sis'},
+  {s:'8.1Q',t:'8.7',tp:'sis'},{s:'8.5',t:'9.1.2Q',tp:'sis'},{s:'8.7',t:'10.2',tp:'sis'},
+  {s:'9.1.2Q',t:'9.3',tp:'sis'},
+  {s:'6.1.1E',t:'6.1.2E',tp:'sis'},{s:'6.1.2E',t:'6.1.3E',tp:'sis'},{s:'6.1.2E',t:'6.2',tp:'sis'},
+  {s:'6.1.2E',t:'6.1.4E',tp:'sis'},{s:'6.1.3E',t:'6.1.1E',tp:'ret'},{s:'6.1.4E',t:'8.1E',tp:'sis'},
+  {s:'8.1E',t:'9.1.2E',tp:'sis'},{s:'8.2E',t:'9.1.2E',tp:'sis'},{s:'9.1.2E',t:'9.3',tp:'sis'},
+  {s:'6.1.1S',t:'6.1.2S',tp:'sis'},{s:'6.1.2S',t:'6.1.3S',tp:'sis'},{s:'6.1.2S',t:'6.1.4S',tp:'sis'},
+  {s:'6.1.3S',t:'6.1.1S',tp:'ret'},{s:'6.1.4S',t:'8.1S',tp:'sis'},
+  {s:'8.1S',t:'8.1.2',tp:'sis'},{s:'8.1.2',t:'8.1.3',tp:'sis'},{s:'8.1.3',t:'6.3',tp:'ret'},
+  {s:'8.2S',t:'9.1.2S',tp:'sis'},{s:'9.1.2S',t:'9.3',tp:'sis'},
+  {s:'8.1Q',t:'9.1.1',tp:'cnv'},{s:'8.1E',t:'9.1.1',tp:'cnv'},{s:'8.1S',t:'9.1.1',tp:'cnv'},
+  {s:'9.1.1',t:'9.1.2Q',tp:'cnv'},{s:'9.1.1',t:'9.1.2E',tp:'cnv'},{s:'9.1.1',t:'9.1.2S',tp:'cnv'},
+  {s:'9.1.1',t:'9.2',tp:'cnv'},{s:'9.2',t:'9.3',tp:'cnv'},{s:'9.3',t:'10.1',tp:'cnv'},
+  {s:'10.1',t:'10.2',tp:'sis'},{s:'10.1',t:'10.3',tp:'sis'},
+  {s:'7.5',t:'9.1.1',tp:'sis'},{s:'7.2',t:'9.1.1',tp:'sis'},{s:'7.5',t:'10.2',tp:'sis'},
+  {s:'8.1Q',t:'6.1.2Q',tp:'ret'},{s:'8.1E',t:'6.1.4E',tp:'ret'},{s:'8.1S',t:'6.1.4S',tp:'ret'},
+  {s:'9.3',t:'5.2',tp:'ret'},{s:'9.3',t:'6.1.2Q',tp:'ret'},{s:'9.3',t:'6.1.4E',tp:'ret'},
+  {s:'9.3',t:'6.2',tp:'ret'},{s:'9.3',t:'7.1',tp:'ret'},
+  {s:'10.2',t:'6.1.1Q',tp:'ret'},{s:'10.2',t:'6.1.1E',tp:'ret'},
+  {s:'10.3',t:'6.1.2Q',tp:'ret'},{s:'10.3',t:'6.2',tp:'ret'},{s:'8.2Q',t:'6.1.1Q',tp:'ret'},
+];
+const trazData=[
+  {f:'Generalidades planificación',q:'6.1.1 R&O',e:'6.1.1',s:'6.1.1'},
+  {f:'Identificar lo que importa',q:'(impl. 6.1.1)',e:'6.1.2 Aspectos',s:'6.1.2 IPER'},
+  {f:'Determinar reqs aplicables',q:'4.2 + 8.2',e:'6.1.3 Reqs legales',s:'6.1.3 Reqs legales'},
+  {f:'Planificar acciones',q:'6.1.2',e:'6.1.4',s:'6.1.4'},
+  {f:'Operar bajo control',q:'8.1 + 8.5',e:'8.1',s:'8.1 + jerarquía'},
+  {f:'Medir lo planificado',q:'9.1.1 + 9.1.3',e:'9.1.1',s:'9.1.1'},
+  {f:'Evaluar cumplimiento',q:'9.1.2 cliente',e:'9.1.2 legal',s:'9.1.2 legal'},
+  {f:'Revisar y decidir',q:'9.3',e:'9.3',s:'9.3'},
+  {f:'Retroalimentar al plan',q:'10.3→6.1',e:'10.3→6.1.4',s:'10.3→6.1.4'},
+];
+const buclesData=[
+  {lb:'6.1.2 → 6.1.1',d:'Aspectos/peligros retroalimentan el proceso general de R&O',n:'14001/45001'},
+  {lb:'6.1.3 → 6.1.1',d:'Requisitos legales se incorporan al proceso de R&O',n:'14001/45001'},
+  {lb:'8.1 → 6.1.4',d:'Lo aprendido en operación reconfigura el plan de acciones (PHVA real)',n:'Común HLS'},
+  {lb:'8.1.3 → 6.3',d:'Cambios operacionales (45001) disparan planificación de cambios',n:'45001'},
+  {lb:'9.3 → 5.2',d:'La revisión por dirección puede modificar la política del SGI',n:'Común HLS'},
+  {lb:'9.3 → 6.1.4 / 6.2 / 7.1',d:'Decisiones gerenciales: replanteo de objetivos y asignación de recursos',n:'Común HLS'},
+  {lb:'10.3 → 6.1',d:'Mejora continua entra al ciclo siguiente como acción planificada',n:'Común HLS'},
+  {lb:'10.3 → 6.2',d:'Mejora continua genera nuevos objetivos para el SGI',n:'Común HLS'},
+  {lb:'8.2-Q → 6.1.1',d:'Requisitos del cliente (9001) alimentan la identificación de R&O',n:'9001'},
+  {lb:'10.2 → 6.1.1',d:'NC y AC retroalimentan la gestión de riesgos',n:'Común HLS'},
+];
+function nc(d){if(d.n.includes('common'))return'#3d2580';if(d.n.includes('iso9001'))return'#0d47a1';if(d.n.includes('iso14001'))return'#1b5e20';if(d.n.includes('iso45001'))return'#7f2000';return'#263238'}
+function nstr(d){if(d.n.includes('common'))return'#7c4dff';if(d.n.includes('iso9001'))return'#42a5f5';if(d.n.includes('iso14001'))return'#66bb6a';if(d.n.includes('iso45001'))return'#ff8f00';return'#546e7a'}
+const svg=d3.select('#sg'),gRoot=svg.append('g'),defs=svg.append('defs');
+function mk(id,col){defs.append('marker').attr('id',id).attr('viewBox','0 -5 10 10').attr('refX',16).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto').append('path').attr('d','M0,-5L10,0L0,5').attr('fill',col)}
+mk('mSis','#6b75b0');mk('mCnv','#ef5350');mk('mRet','#00bcd4');mk('mEnt','#78909c');
+const zoom=d3.zoom().scaleExtent([.2,3]).on('zoom',e=>gRoot.attr('transform',e.transform));
+svg.call(zoom);
+const lanes=[{lb:'CONTEXTO',x:5,w:148,col:'#546e7a'},{lb:'PLANIFICAR',x:155,w:315,col:'#1565c0'},{lb:'HACER',x:472,w:305,col:'#2e7d32'},{lb:'VERIFICAR',x:779,w:250,col:'#6a1b9a'},{lb:'ACTUAR',x:1031,w:200,col:'#bf360c'}];
+const laneG=gRoot.append('g');
+lanes.forEach(l=>{laneG.append('rect').attr('class','plane').attr('x',l.x).attr('y',5).attr('width',l.w).attr('height',950).attr('fill',l.col).attr('rx',10);laneG.append('text').attr('class','plbl').attr('x',l.x+l.w/2).attr('y',28).attr('text-anchor','middle').attr('fill',l.col).text(l.lb)});
+const NM={};nodes.forEach(n=>NM[n.id]=n);
+function lpath(d){const s=NM[d.s],t=NM[d.t];if(!s||!t)return'';const x1=s.x+105,y1=s.y+22,x2=t.x,y2=t.y+22,dx=x2-x1,cx=dx*.45;return`M${x1},${y1}C${x1+cx},${y1} ${x2-cx},${y2} ${x2},${y2}`}
+function mFor(tp){if(tp==='cnv')return'url(#mCnv)';if(tp==='ret')return'url(#mRet)';if(tp==='ent')return'url(#mEnt)';return'url(#mSis)'}
+function cls(tp){if(tp==='cnv')return'lnk cnv';if(tp==='ret')return'lnk ret';if(tp==='ent')return'lnk ent';return'lnk sis'}
+const lSel=gRoot.append('g').selectAll('path').data(links).join('path').attr('class',d=>cls(d.tp)).attr('d',lpath).attr('marker-end',d=>mFor(d.tp));
+const nG=gRoot.append('g').selectAll('g').data(nodes).join('g').attr('class','snode').attr('transform',d=>`translate(${d.x},${d.y})`).call(d3.drag().on('start',function(e,d){d3.select(this).raise()}).on('drag',function(e,d){d.x=e.x;d.y=e.y;d3.select(this).attr('transform',`translate(${d.x},${d.y})`);lSel.attr('d',lpath)})).on('click',(e,d)=>selNode(d)).on('mouseover',(e,d)=>showTip(e,d)).on('mousemove',e=>moveTip(e)).on('mouseout',()=>hideTip());
+nG.append('rect').attr('width',105).attr('height',44).attr('fill',d=>nc(d)).attr('stroke',d=>nstr(d)).attr('rx',6).attr('ry',6);
+nG.append('text').attr('x',52).attr('y',13).attr('text-anchor','middle').attr('fill','#fff').attr('font-size','10px').attr('font-weight','700').attr('font-family','Segoe UI,sans-serif').text(d=>d.cl);
+nG.append('text').attr('x',52).attr('y',26).attr('text-anchor','middle').attr('fill','rgba(255,255,255,.9)').attr('font-size','8.5px').attr('font-family','Segoe UI,sans-serif').text(d=>d.lb);
+nG.append('text').attr('x',52).attr('y',39).attr('text-anchor','middle').attr('fill','rgba(255,255,255,.5)').attr('font-size','7.5px').attr('font-family','Segoe UI,sans-serif').text(d=>d.n.map(n=>NC[n]||n).join('/'));
+const tip=document.getElementById('tip');
+function showTip(e,d){tip.innerHTML=`<h4>${d.cl} — ${d.lb}</h4><div class="tn">${d.n.map(n=>NC[n]||n).join(' · ')} | ${PH[d.ph]||'—'}</div><div style="margin-top:5px;color:#cfd8dc;font-size:.65rem">${d.d}</div>`;tip.style.opacity=1;moveTip(e)}
+function moveTip(e){tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px'}
+function hideTip(){tip.style.opacity=0}
+let selN=null,animOn=false,curFil='all',curTab='info';
+function selNode(d){if(selN&&selN.id===d.id){clearSel();return}selN=d;document.getElementById('sSel').textContent=d.cl+' '+d.lb;const conn=new Set([d.id]);links.forEach(l=>{if(l.s===d.id)conn.add(l.t);if(l.t===d.id)conn.add(l.s)});nG.classed('sel',n=>n.id===d.id).classed('dim',n=>!conn.has(n.id));lSel.classed('dim',l=>l.s!==d.id&&l.t!==d.id).classed('hi',l=>l.s===d.id||l.t===d.id);showTab(curTab,d)}
+function clearSel(){selN=null;document.getElementById('sSel').textContent='—';nG.classed('sel',false).classed('dim',false);lSel.classed('dim',false).classed('hi',false);document.getElementById('pb').innerHTML='<p class="nosel">Selecciona un nodo<br>para ver su trazabilidad</p>'}
+function showTab(tab,d){curTab=tab;d=d||selN;['Info','Traz','Bucles'].forEach(t=>document.getElementById('t'+t).classList.toggle('ac',t.toLowerCase()===tab));if(!d){document.getElementById('pb').innerHTML='<p class="nosel">Selecciona un nodo<br>para ver su trazabilidad</p>';return}if(tab==='info')renderInfo(d);else if(tab==='traz')renderTraz(d);else renderBucles(d)}
+function tagN(n){const c={iso9001:'t9',iso14001:'t14',iso45001:'t45',common:'thl'};return`<span class="tag ${c[n]||''}">${NC[n]||n}</span>`}
+function renderInfo(d){const ins=links.filter(l=>l.t===d.id),outs=links.filter(l=>l.s===d.id),fbs=links.filter(l=>l.tp==='ret'&&(l.s===d.id||l.t===d.id));let h=`<h3>${d.cl} — ${d.lb}</h3><div style="margin:7px 0">${d.n.map(tagN).join('')} <span class="tag" style="background:#37474f">${PH[d.ph]||'—'}</span></div><p style="color:#b0bec5;margin-bottom:10px;font-size:.68rem">${d.d}</p><div class="st">Entradas (${ins.length})</div>`;if(!ins.length)h+=`<div style="color:var(--dim);font-size:.65rem">Sin entradas ⚠ riesgo sistémico</div>`;ins.forEach(l=>{const s=NM[l.s];h+=`<div class="fi in">← ${s?.cl} ${s?.lb} <span style="color:var(--dim)">[${l.tp}]</span></div>`});h+=`<div class="st">Salidas (${outs.length})</div>`;if(!outs.length)h+=`<div style="color:var(--dim);font-size:.65rem">Sin salidas ⚠ riesgo sistémico</div>`;outs.forEach(l=>{const t=NM[l.t];h+=`<div class="fi out">→ ${t?.cl} ${t?.lb} <span style="color:var(--dim)">[${l.tp}]</span></div>`});if(fbs.length){h+=`<div class="st">Bucles de retroalimentación (${fbs.length})</div>`;fbs.forEach(l=>{const o=l.s===d.id?NM[l.t]:NM[l.s];h+=`<div class="fi fb">⟳ ↔ ${o?.cl} ${o?.lb}</div>`})}document.getElementById('pb').innerHTML=h}
+function renderTraz(d){const k=d.cl;let h=`<div class="st">Trazabilidad entre normas</div><table class="tt"><tr><th>Función</th><th>9001</th><th>14001</th><th>45001</th></tr>`;trazData.forEach(r=>{const h9=r.q.includes(k)?'hl':'',h14=r.e.includes(k)?'hl':'',h45=r.s.includes(k)?'hl':'';h+=`<tr><td>${r.f}</td><td class="${h9}">${r.q}</td><td class="${h14}">${r.e}</td><td class="${h45}">${r.s}</td></tr>`});h+=`</table><div class="st" style="margin-top:12px">Rutas de auditoría integrada</div><div class="tp">▶ Adelante desde ${d.cl}: aspecto/peligro → rastrear hasta 9.1.1 medido → 9.3 reportado → decisión documentada</div><div class="tp">◀ Atrás desde 9.3: tomar acuerdo → verificar si vuelve al sistema vía 6.1.4, 6.2, 6.3, 7.1 o 10.3 con evidencia</div>`;document.getElementById('pb').innerHTML=h}
+function renderBucles(d){const k=d.cl,rel=buclesData.filter(b=>b.lb.includes(k));let h=`<div class="st">Bucles relacionados con ${d.cl}</div>`;if(!rel.length)h+=`<div style="color:var(--dim);font-size:.65rem">Sin bucles directamente relacionados</div>`;rel.forEach(b=>h+=`<div class="bitem"><strong>${b.lb}</strong><div class="bd">${b.d} [${b.n}]</div></div>`);h+=`<div class="st" style="margin-top:14px">Todos los bucles sistémicos</div>`;buclesData.forEach(b=>h+=`<div class="bitem" style="${rel.includes(b)?'border-color:var(--hl)':''}"><strong>${b.lb}</strong><div class="bd">${b.d} [${b.n}]</div></div>`);document.getElementById('pb').innerHTML=h}
+function filt(f){curFil=f;document.querySelectorAll('.btn[id^="b"]').forEach(b=>b.classList.remove('ac'));const bm={all:'bAll','9001':'b9','14001':'b14','45001':'b45',ret:'bRet',conv:'bConv',P:'bP',H:'bH',V:'bV',A:'bA'};if(bm[f])document.getElementById(bm[f])?.classList.add('ac');nG.style('display',d=>{if(f==='all')return null;if(f==='9001')return d.n.includes('iso9001')||d.n.includes('common')?null:'none';if(f==='14001')return d.n.includes('iso14001')||d.n.includes('common')?null:'none';if(f==='45001')return d.n.includes('iso45001')||d.n.includes('common')?null:'none';if(['P','H','V','A'].includes(f))return d.ph===f?null:'none';return null});lSel.style('display',l=>{if(f==='ret')return l.tp==='ret'?null:'none';if(f==='conv')return l.tp==='cnv'?null:'none';return null}).style('opacity',l=>{if(f==='all'||f==='ret'||f==='conv')return null;const sv=NM[l.s],tv=NM[l.t];if(f==='9001')return(sv?.n.includes('iso9001')||sv?.n.includes('common'))&&(tv?.n.includes('iso9001')||tv?.n.includes('common'))?null:'0.04';if(f==='14001')return(sv?.n.includes('iso14001')||sv?.n.includes('common'))&&(tv?.n.includes('iso14001')||tv?.n.includes('common'))?null:'0.04';if(f==='45001')return(sv?.n.includes('iso45001')||sv?.n.includes('common'))&&(tv?.n.includes('iso45001')||tv?.n.includes('common'))?null:'0.04';if(['P','H','V','A'].includes(f))return sv?.ph===f||tv?.ph===f?null:'0.03';return null})}
+function toggleAnim(){animOn=!animOn;document.getElementById('bAnim').textContent=animOn?'⏸ Detener':'▶ Animar flujo';lSel.classed('anim',d=>animOn&&(d.tp==='ret'||d.tp==='cnv'))}
+function zIn(){svg.transition().call(zoom.scaleBy,1.3)}
+function zOut(){svg.transition().call(zoom.scaleBy,.77)}
+function resetView(){clearSel();svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(10,10).scale(.62))}
+function togglePanel(){document.getElementById('pnl').classList.toggle('col')}
+document.getElementById('sN').textContent=nodes.length;
+document.getElementById('sL').textContent=links.length;
+setTimeout(()=>resetView(),200);
+</script>
+</body>
+</html>
